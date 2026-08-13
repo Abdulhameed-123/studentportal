@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-0ed57ae6cf874e43f2d69606b3fbbf8ec1f3696d",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.13.0"
+  },
+  "userSourceNameMap": {
+    "contracts/StudentRegistration.sol": "project/contracts/StudentRegistration.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/StudentRegistration.sol": {
+        "content": "// SPDX-License-Identifier: MIT\npragma solidity ^0.8.28;\n\ncontract StudentRegistration {\n    address public owner;\n\n    struct Student {\n        string name;\n        uint256 age;\n        string course;\n        bool registered;\n    }\n\n    mapping(address => Student) private students;\n\n    event StudentRegistered(\n        address indexed studentAddress,\n        string name,\n        uint256 age,\n        string course\n    );\n\n    event StudentRemoved(address indexed studentAddress);\n\n    constructor() {\n        owner = msg.sender;\n    }\n\n    modifier onlyOwner() {\n        require(msg.sender == owner, \"Only owner can perform this action\");\n        _;\n    }\n\n    function registerStudent(\n        string memory _name,\n        uint256 _age,\n        string memory _course\n    ) public {\n        require(!students[msg.sender].registered, \"Student already registered\");\n        require(bytes(_name).length > 0, \"Name cannot be empty\");\n        require(_age > 0, \"Age must be greater than zero\");\n        require(bytes(_course).length > 0, \"Course cannot be empty\");\n\n        students[msg.sender] = Student({\n            name: _name,\n            age: _age,\n            course: _course,\n            registered: true\n        });\n\n        emit StudentRegistered(\n            msg.sender,\n            _name,\n            _age,\n            _course\n        );\n    }\n\n    function getStudent(\n        address _studentAddress\n    )\n        public\n        view\n        returns (\n            string memory name,\n            uint256 age,\n            string memory course,\n            bool registered\n        )\n    {\n        Student memory student = students[_studentAddress];\n\n        return (\n            student.name,\n            student.age,\n            student.course,\n            student.registered\n        );\n    }\n\n    function isRegistered(\n        address _studentAddress\n    ) public view returns (bool) {\n        return students[_studentAddress].registered;\n    }\n\n    function removeStudent(\n        address _studentAddress\n    ) public onlyOwner {\n        require(\n            students[_studentAddress].registered,\n            \"Student is not registered\"\n        );\n\n        delete students[_studentAddress];\n\n        emit StudentRemoved(_studentAddress);\n    }\n}\n"
+      }
+    }
+  }
+}
